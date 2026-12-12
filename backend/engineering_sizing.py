@@ -36,6 +36,8 @@ class InterventionType(str, Enum):
     EDUCATION_HUB = "EDUCATION_HUB"
     EDUCATION = "EDUCATION"
     INTEGRATED = "INTEGRATED"
+    GEOTHERMAL = "GEOTHERMAL"
+    GEOTHERMAL_DISTRICT_HEATING = "GEOTHERMAL_DISTRICT_HEATING"
 
 
 class BOMCategory(str, Enum):
@@ -96,6 +98,13 @@ class EngineeringParameters:
     solar_kwp: Optional[float] = None
     computer_stations: Optional[int] = None
     student_stations: Optional[int] = None
+
+    # Geothermal District Heating (ANRM Concessions / SR EN 12975 / SR EN 253)
+    geothermal_mwth: Optional[float] = None
+    heat_exchanger_area_m2: Optional[float] = None
+    pipeline_length_m: Optional[float] = None
+    flow_rate_m3_h: Optional[float] = None
+    thermal_substations_count: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {k: v for k, v in self.__dict__.items() if v is not None}
@@ -776,6 +785,175 @@ class IntegratedSizer:
         )
 
 
+class GeothermalHeatingSizer:
+    """
+    Deterministic engineering dimensioning for Romanian geothermal district heating
+    networks and primary heat extraction loops based on active ANRM concessions.
+    Normatives & Standards: Legea minelor nr. 85/2003, SR EN 12975, SR EN 14511, SR EN 253.
+    """
+    def __init__(
+        self,
+        target_buildings_or_households: int = 50,
+        flow_rate_m3_h: Optional[float] = None,
+        county: Optional[str] = None,
+        response_type: InterventionType = InterventionType.GEOTHERMAL,
+    ):
+        self.target_units = max(10, int(target_buildings_or_households or 50))
+        self.county = county or "Bihor"
+        self.response_type = response_type
+
+        # Peak thermal heating + DHW requirement: ~8.0 kWth per household / equivalent unit in winter
+        self.thermal_capacity_kwth = round(self.target_units * 8.0, 1)
+        self.thermal_capacity_mwth = round(self.thermal_capacity_kwth / 1000.0, 2)
+
+        # Geothermal delta T: e.g. 75°C production down to 35°C reinjection (delta T = 40°C)
+        self.flow_rate_m3_h = flow_rate_m3_h or round(self.thermal_capacity_kwth / (1.163 * 40.0), 1)
+
+        # Titanium heat exchanger plate area: ~1.2 m2 per 50 kWth
+        self.hex_area_m2 = round(max(15.0, self.thermal_capacity_kwth * 0.025), 1)
+
+        # District heating pre-insulated pipeline network: ~35 meters per unit
+        self.pipeline_m = round(max(350.0, self.target_units * 35.0), 1)
+
+        # Substation count (1 per cluster or public building)
+        self.substations_count = max(2, int(math.ceil(self.target_units / 15.0)))
+
+    def generate_bom(self) -> EngineeringBOMResponse:
+        items = [
+            BOMItem(
+                description=(
+                    f"Schimbător de căldură cu plăci din Titan Gr. 1 ({self.hex_area_m2:.1f} m², "
+                    f"P_th={self.thermal_capacity_kwth:.0f} kWth, PN16, rezistent la fluide geotermale agresive)"
+                ),
+                category=BOMCategory.EQUIPMENT,
+                unit="buc",
+                qty=2.0,  # 1 activ + 1 redundanță 100% conform normativelor termice
+                unit_price_eur=18500.0 + (self.hex_area_m2 * 120.0),
+            ),
+            BOMItem(
+                description=(
+                    f"Grup pompare circulație foraj adâncime și reinjecție în zăcământ ({self.flow_rate_m3_h:.1f} m³/h, "
+                    "convertizor de frecvență, oțel inoxidabil AISI 316L, Legea minelor 85/2003)"
+                ),
+                category=BOMCategory.EQUIPMENT,
+                unit="set",
+                qty=1.0,
+                unit_price_eur=32000.0 + (self.flow_rate_m3_h * 250.0),
+            ),
+            BOMItem(
+                description=(
+                    "Stație automată de degazare, separare mecanică și filtrare nisip cuarțos sub presiune "
+                    "pentru protecția schimbătoarelor de căldură primare"
+                ),
+                category=BOMCategory.EQUIPMENT,
+                unit="set",
+                qty=1.0,
+                unit_price_eur=24500.0,
+            ),
+            BOMItem(
+                description=(
+                    f"Module termice de branșament automatizate (substații compacte cu contorizare ultrasunete "
+                    f"M-Bus și reglaj electronic debit/temperatură) — {self.substations_count} unități"
+                ),
+                category=BOMCategory.EQUIPMENT,
+                unit="set",
+                qty=float(self.substations_count),
+                unit_price_eur=4800.0,
+            ),
+            BOMItem(
+                description=(
+                    f"Conducte preizolate de distribuție agent termic tur-retur PE-Xa / oțel conform SR EN 253 "
+                    f"cu fir semnalizare avarii ({self.pipeline_m:.0f} m traseu îngropat)"
+                ),
+                category=BOMCategory.MATERIALS,
+                unit="m",
+                qty=self.pipeline_m,
+                unit_price_eur=68.5,
+            ),
+            BOMItem(
+                description=(
+                    "Armături de secționare, compensatori axiali de dilatare, vană de descărcare și vase de expansiune "
+                    "cu membrană pentru circuitul secundar"
+                ),
+                category=BOMCategory.MATERIALS,
+                unit="set",
+                qty=1.0,
+                unit_price_eur=14500.0,
+            ),
+            BOMItem(
+                description=(
+                    "Sistem de telemetrie SCADA LoRaWAN, senzori de presiune, temperatură și debitmetru electromagnetic "
+                    "integrat în platforma PSAN Radar & EWB-RO"
+                ),
+                category=BOMCategory.EQUIPMENT,
+                unit="set",
+                qty=1.0,
+                unit_price_eur=8500.0,
+            ),
+            BOMItem(
+                description=(
+                    f"Lucrări terasiere, săpătură mecanică/manuală, așternere pat nisip, montaj rețea preizolată "
+                    f"și refacere carosabil/spații verzi ({self.pipeline_m:.0f} m)"
+                ),
+                category=BOMCategory.LABOR,
+                unit="m",
+                qty=self.pipeline_m,
+                unit_price_eur=42.0,
+            ),
+            BOMItem(
+                description=(
+                    "Montaj mecanic, cuplare foraje ANRM, probe de presiune la rece (1.5x PN) și calibrare automată subsisteme"
+                ),
+                category=BOMCategory.LABOR,
+                unit="zile-om",
+                qty=45.0,
+                unit_price_eur=195.0,
+            ),
+            BOMItem(
+                description=(
+                    "Proiectare tehnică (DALI/PT), studiu hidrogeologic ANRM, aviz Gospodărirea Apelor, documentație DNSH "
+                    "și management tehnic MySMIS 2021+"
+                ),
+                category=BOMCategory.ENGINEERING,
+                unit="proiect",
+                qty=1.0,
+                unit_price_eur=28000.0,
+            ),
+            BOMItem(
+                description="Rezervă de contingență pentru neprevăzute tehnice de foraj și teren (5%)",
+                category=BOMCategory.CONTINGENCY,
+                unit="lot",
+                qty=1.0,
+                unit_price_eur=round((self.thermal_capacity_kwth * 45.0) + (self.pipeline_m * 6.0), 2),
+            ),
+        ]
+
+        subtotal_eq = round(sum(i.total_eur for i in items if i.category == BOMCategory.EQUIPMENT), 2)
+        subtotal_mat = round(sum(i.total_eur for i in items if i.category == BOMCategory.MATERIALS), 2)
+        subtotal_labor = round(sum(i.total_eur for i in items if i.category in (BOMCategory.LABOR, BOMCategory.ENGINEERING)), 2)
+        contingency = round(sum(i.total_eur for i in items if i.category == BOMCategory.CONTINGENCY), 2)
+        total_capex = round(subtotal_eq + subtotal_mat + subtotal_labor + contingency, 2)
+
+        params = EngineeringParameters(
+            geothermal_mwth=self.thermal_capacity_mwth,
+            heat_exchanger_area_m2=self.hex_area_m2,
+            pipeline_length_m=self.pipeline_m,
+            flow_rate_m3_h=self.flow_rate_m3_h,
+            thermal_substations_count=self.substations_count,
+            target_households=self.target_units,
+        )
+
+        return EngineeringBOMResponse(
+            intervention_type=self.response_type,
+            engineering_parameters=params,
+            itemized_bom=items,
+            subtotal_equipment_eur=round(subtotal_eq + subtotal_mat, 2),
+            subtotal_works_labor_eur=subtotal_labor,
+            contingency_reserve_eur=contingency,
+            total_project_capex_eur=total_capex,
+        )
+
+
 # =============================================================================
 # MAIN CALCULATION FUNCTION
 # =============================================================================
@@ -819,6 +997,13 @@ def calculate_bom(
             container_size_ft,
             daily_energy_per_household_kwh=daily_energy_per_household_kwh,
             county=county,
+        )
+        return sizer.generate_bom()
+    elif intervention_type in (InterventionType.GEOTHERMAL, InterventionType.GEOTHERMAL_DISTRICT_HEATING):
+        sizer = GeothermalHeatingSizer(
+            target_buildings_or_households=target_households,
+            county=county,
+            response_type=intervention_type,
         )
         return sizer.generate_bom()
     else:
@@ -869,14 +1054,22 @@ class EngineeringParametersModel(BaseModel):
     computer_stations: Optional[int] = None
     student_stations: Optional[int] = None
 
+    # Geothermal parameters
+    geothermal_mwth: Optional[float] = None
+    heat_exchanger_area_m2: Optional[float] = None
+    pipeline_length_m: Optional[float] = None
+    flow_rate_m3_h: Optional[float] = None
+    thermal_substations_count: Optional[int] = None
+
 
 class CalculateBOMRequest(BaseModel):
     intervention_type: InterventionType
-    target_households: Optional[int] = Field(None, ge=1, le=5000, description="Number of households for off-grid solar")
+    target_households: Optional[int] = Field(None, ge=1, le=5000, description="Number of households/buildings")
     daily_energy_per_household_kwh: Optional[float] = Field(None, ge=0.5, le=100.0, description="Daily kWh consumption per household")
     connected_people_equivalent: Optional[int] = Field(None, ge=5, le=50000, description="Population equivalent (PE) for wetland")
     student_stations: Optional[int] = Field(None, ge=4, le=120, description="Number of computer stations for EduPod")
     container_size_ft: int = Field(20, description="Container size in feet (20 or 40)")
+    flow_rate_m3_h: Optional[float] = Field(None, ge=1.0, le=500.0, description="Geothermal flow rate in m3/h")
 
 
 class CalculateBOMResponse(BaseModel):

@@ -1,0 +1,15 @@
+{
+  "dataset": "RPL 2021, tabelul 2.07 — locuințe după sursa de energie folosită pentru încălzire",
+  "publisher": "Institutul Național de Statistică (INS)",
+  "landing_page_url": "https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-locuinte/",
+  "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-2.07.xlsx",
+  "reference_date": "2021-12-01",
+  "workbook": "Tabel-2.07.xlsx",
+  "worksheet": "TAB 2.07_RPL2021",
+  "header_row": 5,
+  "column_names": ["county", "siruta", "name", "total_dwellings", "with_gas", "with_electricity", "with_wood", "other"],
+  "sha256": "PLACEHOLDER_REPLACE_WITH_ACTUAL_SHA256",
+  "join_key": "SIRUTA",
+  "license_note": "Date statistice oficiale INS; pagina sursă și data de referință trebuie păstrate la reutilizare.",
+  "notes": "Se importă exclusiv rândurile al căror cod SIRUTA corespunde exact unui UAT din registrul național. Rata de conexiune la gaz natural este calculată ca raport la total locuințe. Indicatorul i_energy folosește 1 - rata_gaz ca proxy pentru vulnerabilitate energetică (lack of gas grid connection)."
+}

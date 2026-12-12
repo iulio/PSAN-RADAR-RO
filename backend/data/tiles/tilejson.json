@@ -1,0 +1,127 @@
+{
+  "tilejson": "3.0.0",
+  "name": "PSAN Radar Romania",
+  "scheme": "xyz",
+  "tiles": [],
+  "minzoom": 0,
+  "maxzoom": 10,
+  "bounds": [
+    20.26201808387167,
+    43.619496488752056,
+    29.71529869077012,
+    48.265391205846846
+  ],
+  "center": [
+    24.988658387320896,
+    45.94244384729945,
+    5.0
+  ],
+  "vector_layers": [
+    {
+      "id": "uat",
+      "fields": {
+        "siruta": "Number",
+        "rvi_score": "Number",
+        "priority_tier": "String",
+        "assessment_status": "String",
+        "uat_name": "String",
+        "county": "String",
+        "i_energy": "Number",
+        "i_sanitation": "Number",
+        "i_education": "Number",
+        "has_geothermal": "Boolean"
+      },
+      "minzoom": 0,
+      "maxzoom": 10
+    },
+    {
+      "id": "geothermal",
+      "fields": {
+        "perimeter_name": "String",
+        "stage": "String",
+        "substance": "String",
+        "operator": "String",
+        "county_name": "String",
+        "locality": "String"
+      },
+      "minzoom": 0,
+      "maxzoom": 10
+    }
+  ],
+  "tile_size": 256,
+  "tile_ranges": {
+    "0": {
+      "min_x": 0,
+      "max_x": 0,
+      "min_y": 0,
+      "max_y": 0
+    },
+    "1": {
+      "min_x": 1,
+      "max_x": 1,
+      "min_y": 0,
+      "max_y": 0
+    },
+    "2": {
+      "min_x": 2,
+      "max_x": 2,
+      "min_y": 1,
+      "max_y": 1
+    },
+    "3": {
+      "min_x": 4,
+      "max_x": 4,
+      "min_y": 2,
+      "max_y": 2
+    },
+    "4": {
+      "min_x": 8,
+      "max_x": 9,
+      "min_y": 5,
+      "max_y": 5
+    },
+    "5": {
+      "min_x": 17,
+      "max_x": 18,
+      "min_y": 11,
+      "max_y": 11
+    },
+    "6": {
+      "min_x": 35,
+      "max_x": 37,
+      "min_y": 22,
+      "max_y": 23
+    },
+    "7": {
+      "min_x": 71,
+      "max_x": 74,
+      "min_y": 44,
+      "max_y": 46
+    },
+    "8": {
+      "min_x": 142,
+      "max_x": 149,
+      "min_y": 88,
+      "max_y": 93
+    },
+    "9": {
+      "min_x": 284,
+      "max_x": 298,
+      "min_y": 177,
+      "max_y": 186
+    },
+    "10": {
+      "min_x": 569,
+      "max_x": 596,
+      "min_y": 354,
+      "max_y": 373
+    }
+  },
+  "source_sha256": "dfce40f522ab9b9d0ac7415929a48b5e5bbd9276a62b0ab7f31d06563dab2172",
+  "geothermal_sha256": "486bb8873fcc6701b3191f4487e953750cbc0747c9d286ed1e278e896346b2f5",
+  "uat_count": 3181,
+  "tile_count": 784,
+  "total_bytes": 3836296,
+  "max_tile_bytes": 240985,
+  "max_tile": "5/18/11.pbf"
+}

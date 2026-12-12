@@ -1,0 +1,151 @@
+{
+  "check_timestamp": "2026-12-05T22:47:24.081941",
+  "thresholds": {
+    "warning_days": 365,
+    "stale_days": 730,
+    "critical_days": 1095
+  },
+  "sources": [
+    {
+      "source": "eurostat\\manifest.json",
+      "dataset": "eurostat_regional_indicators",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "N/A"
+    },
+    {
+      "source": "eurostat\\manifest_edat_lfse_14.json",
+      "dataset": "edat_lfse_14 — Early leavers from education and training",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/edat_lfse_14"
+    },
+    {
+      "source": "eurostat\\manifest_ilc_mdes01.json",
+      "dataset": "ilc_mdes01 — Inability to keep home adequately warm",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_mdes01"
+    },
+    {
+      "source": "eurostat\\manifest_ilc_peps01.json",
+      "dataset": "ilc_peps01 — People at risk of poverty or social exclusion",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_peps01"
+    },
+    {
+      "source": "eurostat\\manifest_isoc_r_broad_h.json",
+      "dataset": "isoc_r_broad_h — Households with broadband access",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_r_broad_h"
+    },
+    {
+      "source": "eurostat\\manifest_lfst_r_lfu3rt.json",
+      "dataset": "lfst_r_lfu3rt — Unemployment rate by NUTS 2 region",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfst_r_lfu3rt"
+    },
+    {
+      "source": "eurostat\\manifest_nama_10r_2gdp.json",
+      "dataset": "nama_10r_2gdp — GDP per capita by NUTS 2 region",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp"
+    },
+    {
+      "source": "eurostat\\manifest_nama_10r_3gdp.json",
+      "dataset": "nama_10r_3gdp — GDP per capita by NUTS 3 region",
+      "publisher": "Eurostat",
+      "reference_date": "2022-12-31",
+      "age_days": 1435,
+      "status": "CRITICAL",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp"
+    },
+    {
+      "source": "pndr2020\\manifest.json",
+      "dataset": "Proiecte PNDR 2014-2020 - AFIR",
+      "publisher": "Agentia pentru Finantarea Investitiilor Rurale (AFIR)",
+      "reference_date": "2020-12-31",
+      "age_days": 2165,
+      "status": "CRITICAL",
+      "source_url": "https://data.gov.ro/dataset/a2884dcf-4709-46ca-90f0-22801d36634e/resource/e8fae8af-a928-441d-a68e-a42b494b81a7/download/proiectepndr2020.csv"
+    },
+    {
+      "source": "rpl2021\\manifest.json",
+      "dataset": "RPL 2021, tabelul 1.22 — populația rezidentă pe sexe, județe, municipii, orașe, comune și sate",
+      "publisher": "Institutul Național de Statistică (INS)",
+      "reference_date": "2021-12-01",
+      "age_days": 1830,
+      "status": "CRITICAL",
+      "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-1.22.xlsx"
+    },
+    {
+      "source": "rpl2021\\manifest_education.json",
+      "dataset": "RPL 2021, tabelul 3.15 — populația rezidentă de 7 ani și peste după nivelul de instruire",
+      "publisher": "Institutul Național de Statistică (INS)",
+      "reference_date": "2021-12-01",
+      "age_days": 1830,
+      "status": "CRITICAL",
+      "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-3.15.xlsx"
+    },
+    {
+      "source": "rpl2021\\manifest_energy.json",
+      "dataset": "RPL 2021, tabelul 2.07 — locuințe după sursa de energie folosită pentru încălzire",
+      "publisher": "Institutul Național de Statistică (INS)",
+      "reference_date": "2021-12-01",
+      "age_days": 1830,
+      "status": "CRITICAL",
+      "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-2.07.xlsx"
+    },
+    {
+      "source": "rpl2021\\manifest_sanitation.json",
+      "dataset": "RPL 2021, tabelul 2.05 — locuințe după tipul de instalații sanitare (apă, canalizare)",
+      "publisher": "Institutul Național de Statistică (INS)",
+      "reference_date": "2021-12-01",
+      "age_days": 1830,
+      "status": "CRITICAL",
+      "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-2.05.xlsx"
+    }
+  ],
+  "summary": {
+    "total_sources": 13,
+    "fresh": 0,
+    "warning": 0,
+    "stale": 0,
+    "critical": 13
+  },
+  "freshness_score": 10.0,
+  "recommendations": [
+    "PRIORITY: Update 'eurostat_regional_indicators' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'edat_lfse_14 — Early leavers from education and training' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'ilc_mdes01 — Inability to keep home adequately warm' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'ilc_peps01 — People at risk of poverty or social exclusion' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'isoc_r_broad_h — Households with broadband access' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'lfst_r_lfu3rt — Unemployment rate by NUTS 2 region' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'nama_10r_2gdp — GDP per capita by NUTS 2 region' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'nama_10r_3gdp — GDP per capita by NUTS 3 region' (publisher: Eurostat) - data from 2022-12-31 is 1435 days old (CRITICAL)",
+    "PRIORITY: Update 'Proiecte PNDR 2014-2020 - AFIR' (publisher: Agentia pentru Finantarea Investitiilor Rurale (AFIR)) - data from 2020-12-31 is 2165 days old (CRITICAL)",
+    "PRIORITY: Update 'RPL 2021, tabelul 1.22 — populația rezidentă pe sexe, județe, municipii, orașe, comune și sate' (publisher: Institutul Național de Statistică (INS)) - data from 2021-12-01 is 1830 days old (CRITICAL)",
+    "PRIORITY: Update 'RPL 2021, tabelul 3.15 — populația rezidentă de 7 ani și peste după nivelul de instruire' (publisher: Institutul Național de Statistică (INS)) - data from 2021-12-01 is 1830 days old (CRITICAL)",
+    "PRIORITY: Update 'RPL 2021, tabelul 2.07 — locuințe după sursa de energie folosită pentru încălzire' (publisher: Institutul Național de Statistică (INS)) - data from 2021-12-01 is 1830 days old (CRITICAL)",
+    "PRIORITY: Update 'RPL 2021, tabelul 2.05 — locuințe după tipul de instalații sanitare (apă, canalizare)' (publisher: Institutul Național de Statistică (INS)) - data from 2021-12-01 is 1830 days old (CRITICAL)"
+  ],
+  "has_stale_or_critical": true
+}

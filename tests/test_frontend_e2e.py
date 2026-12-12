@@ -4,6 +4,7 @@ Playwright headless browser tests for React Vite frontend.
 """
 
 import asyncio
+import json
 import pytest
 from playwright.async_api import async_playwright, Page, Browser, BrowserContext
 from typing import AsyncGenerator
@@ -36,7 +37,8 @@ async def page() -> AsyncGenerator[Page, None]:
         )
         context = await browser.new_context(
             viewport={"width": 1280, "height": 720},
-            ignore_https_errors=True
+            ignore_https_errors=True,
+            service_workers="block",
         )
         page = await context.new_page()
         page.set_default_timeout(TIMEOUT)
@@ -76,46 +78,48 @@ def verify_services_running():
 # =============================================================================
 
 async def wait_for_map_load(page: Page, timeout: int = 15000):
-    """Wait for Leaflet map to fully load."""
-    # Wait for map container
-    await page.wait_for_selector(".leaflet-container", state="visible", timeout=timeout)
-    
-    # Wait for map tiles to load
+    """Wait for MapLibre to load the complete national UAT source."""
+    await page.wait_for_selector(".maplibregl-canvas", state="visible", timeout=timeout)
     await page.wait_for_function(
         """() => {
-            const map = document.querySelector('.leaflet-container');
-            if (!map) return false;
-            const leafletMap = map._leaflet_map;
-            if (!leafletMap) return false;
-            return leafletMap._loaded === true;
+            const container = document.querySelector('.maplibregl-map');
+            const map = container?._maplibre_map;
+            return map?.isStyleLoaded()
+                && map.getSource('uat-data')
+                && map.queryRenderedFeatures({ layers: ['uat-fill'] }).length > 0
+                && container.getAttribute('data-uat-count') === '3181';
         }""",
         timeout=timeout
     )
-    
-    # Wait for GeoJSON layers to render
-    await page.wait_for_selector(".leaflet-interactive", state="attached", timeout=timeout)
 
 
-async def get_siruta_from_map(page: Page) -> int:
-    """Extract a SIRUTA code from the map features."""
-    # Get the first feature's SIRUTA from the GeoJSON layer
-    siruta = await page.evaluate("""() => {
-        const mapContainer = document.querySelector('.leaflet-container');
-        if (!mapContainer || !mapContainer._leaflet_map) return null;
-        
-        const map = mapContainer._leaflet_map;
-        let foundSiruta = null;
-        
-        map.eachLayer(layer => {
-            if (layer.feature && layer.feature.properties && layer.feature.properties.siruta) {
-                foundSiruta = layer.feature.properties.siruta;
-            }
-        });
-        
-        return foundSiruta;
+async def visible_uat_count(page: Page) -> int:
+    return await page.evaluate("""() => {
+        const map = document.querySelector('.maplibregl-map')?._maplibre_map;
+        return map ? map.queryRenderedFeatures({ layers: ['uat-fill'] }).length : 0;
     }""")
-    
-    return siruta
+
+
+async def click_visible_uat(page: Page, assessed_only: bool = False):
+    point = await page.evaluate("""(assessedOnly) => {
+        const map = document.querySelector('.maplibregl-map')?._maplibre_map;
+        if (!map) return null;
+        const container = map.getContainer();
+        const rect = container.getBoundingClientRect();
+        for (let y = 20; y < rect.height - 20; y += 8) {
+            for (let x = 20; x < rect.width - 20; x += 8) {
+                const features = map.queryRenderedFeatures([x, y], { layers: ['uat-fill'] });
+                const feature = features.find((candidate) =>
+                    !assessedOnly || candidate.properties.rvi_score !== null
+                );
+                if (feature) return { x: rect.left + x, y: rect.top + y, siruta: feature.properties.siruta };
+            }
+        }
+        return null;
+    }""", assessed_only)
+    assert point is not None, "No matching UAT polygon is visible in the map"
+    await page.mouse.click(point["x"], point["y"])
+    return point["siruta"]
 
 
 # =============================================================================
@@ -127,11 +131,11 @@ class TestMapChoroplethRendering:
 
     @pytest.mark.asyncio
     async def test_map_container_visible_and_sized(self, page: Page):
-        """Assert Leaflet map canvas is visible and has height > 0."""
+        """Assert MapLibre map canvas is visible and has height > 0."""
         await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
         
         # Wait for map container
-        map_container = page.locator(".leaflet-container")
+        map_container = page.locator(".maplibregl-map")
         await map_container.wait_for(state="visible", timeout=TIMEOUT)
         
         # Verify map has dimensions
@@ -144,16 +148,13 @@ class TestMapChoroplethRendering:
 
     @pytest.mark.asyncio
     async def test_geojson_polygons_rendered(self, page: Page):
-        """Wait for vector GeoJSON layers to load; assert polygon paths are rendered."""
+        """Wait for the national source and assert rendered polygons are present."""
         await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
         await wait_for_map_load(page)
-        
-        # Check for rendered SVG paths (Leaflet renders polygons as SVG paths)
-        polygons = page.locator(".leaflet-interactive")
-        count = await polygons.count()
-        
-        assert count > 0, f"Expected at least 1 polygon path, found {count}"
-        print(f"[OK] Found {count} rendered polygon(s) on map")
+        count = await visible_uat_count(page)
+        assert count > 0, f"Expected rendered UAT features, found {count}"
+        assert await page.locator(".maplibregl-canvas").count() == 1
+        print(f"[OK] Found {count} rendered UAT feature(s) on map")
 
     @pytest.mark.asyncio
     async def test_choropleth_colors_match_priority_tiers(self, page: Page):
@@ -161,16 +162,12 @@ class TestMapChoroplethRendering:
         await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
         await wait_for_map_load(page)
         
-        # Check that polygons have fill colors (not transparent)
-        polygons = page.locator(".leaflet-interactive")
-        count = await polygons.count()
-        
-        # Sample a few polygons to verify they have fill
-        for i in range(min(3, count)):
-            polygon = polygons.nth(i)
-            fill = await polygon.get_attribute("fill")
-            assert fill is not None and fill != "none", f"Polygon {i} has no fill color"
-            print(f"  Polygon {i} fill: {fill}")
+        paint = await page.evaluate("""() => {
+            const map = document.querySelector('.maplibregl-map')?._maplibre_map;
+            return JSON.stringify(map?.getPaintProperty('uat-fill', 'fill-color'));
+        }""")
+        assert '#22c55e' in paint and '#b91c1c' in paint and '#64748b' in paint
+        assert await visible_uat_count(page) > 0
 
 
 # =============================================================================
@@ -187,8 +184,7 @@ class TestReactiveFilterInteraction:
         await wait_for_map_load(page)
         
         # Get initial polygon count
-        initial_polygons = page.locator(".leaflet-interactive")
-        initial_count = await initial_polygons.count()
+        initial_count = await visible_uat_count(page)
         print(f"Initial polygon count: {initial_count}")
         
         # Find the RVI slider - it's an input[type="range"]
@@ -217,8 +213,7 @@ class TestReactiveFilterInteraction:
         await page.wait_for_timeout(1000)
         
         # Get filtered polygon count
-        filtered_polygons = page.locator(".leaflet-interactive")
-        filtered_count = await filtered_polygons.count()
+        filtered_count = await visible_uat_count(page)
         print(f"Filtered polygon count (RVI >= 75): {filtered_count}")
         
         # Verify count decreased (or at least didn't increase)
@@ -251,7 +246,7 @@ class TestReactiveFilterInteraction:
                 await county_select.select_option(index=1)
                 await page.wait_for_timeout(1000)
                 
-                filtered_count = await page.locator(".leaflet-interactive").count()
+                filtered_count = await visible_uat_count(page)
                 print(f"Filtered by county: {filtered_count} polygons")
 
 
@@ -268,14 +263,7 @@ class TestUATSelectionDrawerWorkflow:
         await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
         await wait_for_map_load(page)
         
-        # Get a polygon to click
-        polygons = page.locator(".leaflet-interactive")
-        count = await polygons.count()
-        assert count > 0, "No polygons to click"
-        
-        # Click the first polygon
-        first_polygon = polygons.first
-        await first_polygon.click()
+        await click_visible_uat(page)
         
         # Wait for drawer to open
         await page.wait_for_timeout(500)
@@ -296,9 +284,7 @@ class TestUATSelectionDrawerWorkflow:
         await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
         await wait_for_map_load(page)
         
-        # Click a polygon
-        polygons = page.locator(".leaflet-interactive")
-        await polygons.first.click()
+        await click_visible_uat(page, assessed_only=True)
         
         # Wait for drawer content
         await page.wait_for_selector("text=EU Project Dossier", timeout=5000)
@@ -323,10 +309,15 @@ class TestUATSelectionDrawerWorkflow:
         print("[OK] Export PDF button visible")
         
         # Check for Grant Narrative button
-        grant_button = page.locator("button:has-text('Grant Narrative')").first
+        grant_button = page.get_by_role("button", name="Generate Grant Narrative")
         await grant_button.wait_for(state="visible", timeout=5000)
         assert await grant_button.is_visible(), "Grant Narrative button not visible"
         print("[OK] Grant Narrative button visible")
+        trust_panel = page.get_by_role("region", name="Proveniența și calitatea indicatorilor")
+        await trust_panel.wait_for(state="visible", timeout=5000)
+        assert await trust_panel.get_by_text("necunoscută", exact=False).count() > 0
+        assert await trust_panel.get_by_text("Acoperire:", exact=False).count() > 0
+        assert await trust_panel.get_by_text("nu este cuantificată", exact=False).count() > 0
 
     @pytest.mark.asyncio
     async def test_drawer_close_button_works(self, page: Page):
@@ -334,9 +325,7 @@ class TestUATSelectionDrawerWorkflow:
         await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
         await wait_for_map_load(page)
         
-        # Click a polygon
-        polygons = page.locator(".leaflet-interactive")
-        await polygons.first.click()
+        await click_visible_uat(page)
         
         # Wait for drawer
         await page.wait_for_selector("text=EU Project Dossier", timeout=5000)
@@ -351,6 +340,105 @@ class TestUATSelectionDrawerWorkflow:
             drawer_title = page.locator("text=EU Project Dossier")
             assert await drawer_title.count() == 0 or not await drawer_title.is_visible(), "Drawer did not close"
             print("[OK] Drawer closes correctly")
+
+
+class TestGrantNarrativeWorkflow:
+    """Test programme selection and explicit grant draft generation."""
+
+    @pytest.mark.asyncio
+    async def test_select_programme_then_generate_draft(self, page: Page):
+        await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
+        await wait_for_map_load(page)
+        await click_visible_uat(page, assessed_only=True)
+
+        await page.get_by_label("Choose a funding programme").select_option("PNRAS")
+        assert await page.get_by_text("Grant application draft", exact=False).count() == 0
+        programme_link = page.get_by_role("link", name="Official PNRAS programme information")
+        assert await programme_link.get_attribute("href") == "https://www.edu.ro/PNRAS"
+
+        await page.locator('button[aria-pressed="true"]').click()
+        await page.get_by_text("Grant application draft", exact=False).wait_for(timeout=15000)
+        assert await page.get_by_label("Choose a funding programme").input_value() == "PNRAS"
+        assert await page.get_by_role("link", name="Official PNRAS programme information").get_attribute("href") == "https://www.edu.ro/PNRAS"
+        assert await page.get_by_role("button", name="Export MySMIS (.md)").is_visible()
+        assert await page.get_by_text("Working draft only.", exact=False).is_visible()
+
+
+class TestFundingOpportunityScanner:
+    """Exercise scanner freshness messaging and safe template-gated draft actions."""
+
+    @pytest.mark.asyncio
+    async def test_live_call_cards_and_supported_dossier_action(self, page: Page):
+        refresh_requests = []
+
+        async def mock_scanner(route):
+            refresh_requests.append(route.request.url)
+            payload = {
+                "source_url": "https://oportunitati-ue.gov.ro/apeluri/?_sfm_status=activ",
+                "checked_at": "2026-10-19T15:00:00+00:00",
+                "fetched_at": "2026-10-19T15:00:00+00:00",
+                "cache_state": "fresh",
+                "stale": False,
+                "total": 2,
+                "page_count": 41,
+                "calls": [
+                    {
+                        "title": "Apel oficial pentru educație",
+                        "official_url": "https://oportunitati-ue.gov.ro/apel/pnras",
+                        "programme": "PNRAS",
+                        "action_type": "Investiții",
+                        "status": "Activ",
+                        "opening_date": "01.10.2026",
+                        "deadline": "30.11.2026",
+                        "supported_programme_key": "PNRAS",
+                    },
+                    {
+                        "title": "Apel cu program nesuportat",
+                        "official_url": "https://oportunitati-ue.gov.ro/apel/other",
+                        "programme": "Program fără șablon",
+                        "action_type": "Grant",
+                        "status": "Activ",
+                        "opening_date": None,
+                        "deadline": None,
+                        "supported_programme_key": None,
+                    },
+                ],
+                "error": None,
+            }
+            await route.fulfill(status=200, content_type="application/json", body=json.dumps(payload))
+
+        async def mock_dossier(route):
+            await route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps({
+                    "funding_line": "PNRAS",
+                    "mysmis_markdown_export": "# DRAFT\nPlanificare numai.",
+                }),
+            )
+
+        await page.route("**/api/v1/funding/opportunities**", mock_scanner)
+        await page.route("**/api/v1/radar/uat/240009/grant-narrative**", mock_dossier)
+        await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
+        await page.get_by_role("button", name="Hub Finanțare").click()
+        await page.get_by_role("button", name="Apeluri oficiale").click()
+
+        await page.get_by_role("heading", name="Apel oficial pentru educație").wait_for()
+        assert await page.get_by_text("Verificat:", exact=False).count() == 1
+        assert await page.get_by_role("link", name="Deschide apelul oficial").first.get_attribute("href") == "https://oportunitati-ue.gov.ro/apel/pnras"
+        assert await page.get_by_text("Program fără șablon de dosar sigur").is_visible()
+        assert await page.get_by_role("button", name="Generează draft dosar").is_disabled()
+        await page.get_by_label("Caută apeluri oficiale").fill("Apel oficial")
+        assert await page.get_by_role("heading", name="Apel cu program nesuportat").count() == 0
+        await page.get_by_label("Caută apeluri oficiale").fill("")
+        await page.get_by_role("button", name="Reîmprospătează din sursa oficială").click()
+        await page.wait_for_function("() => document.body.innerText.includes('date curente din cache')")
+        assert refresh_requests[-1].endswith("?refresh=true")
+
+        await page.get_by_label("SIRUTA pentru draft").fill("240009")
+        await page.get_by_role("button", name="Generează draft dosar").click()
+        await page.get_by_text("Draft de planificare generat — PNRAS").wait_for()
+        assert await page.get_by_text("Document de lucru, nu propunere verificată", exact=False).is_visible()
 
 
 # =============================================================================
@@ -472,13 +560,73 @@ class TestResponsiveDesign:
         await wait_for_map_load(page)
         
         # Map should still be visible
-        map_container = page.locator(".leaflet-container")
+        map_container = page.locator(".maplibregl-map")
         await map_container.wait_for(state="visible", timeout=TIMEOUT)
         
         box = await map_container.bounding_box()
         assert box is not None
         assert box["width"] > 0
         print(f"[OK] Mobile viewport works: map size {box['width']}x{box['height']}")
+
+
+class TestCountyReportingAndExport:
+    """Test county comparative reporting drawer, search, deep-dive, and exports."""
+
+    @pytest.mark.asyncio
+    async def test_county_reporting_drawer_workflow(self, page: Page):
+        await page.goto(FRONTEND_URL, wait_until="domcontentloaded")
+        await wait_for_map_load(page)
+
+        # Open County Reporting drawer via toolbar button
+        report_button = page.get_by_role("button", name="Rapoarte Județene")
+        await report_button.wait_for(state="visible", timeout=5000)
+        await report_button.click()
+
+        # Drawer should be visible
+        drawer = page.get_by_role("dialog", name="Diagnoză Județeană și Export")
+        await drawer.wait_for(state="visible", timeout=5000)
+
+        # Check National KPIs
+        assert await drawer.get_by_text("Total UAT-uri").is_visible()
+        assert await drawer.get_by_text("3.181").is_visible()
+        assert await drawer.get_by_text("Export Național").is_visible()
+
+        # Filter county by search
+        search_input = drawer.get_by_placeholder("Caută județ...")
+        await search_input.fill("Vaslui")
+        await page.wait_for_timeout(300)
+
+        # Vaslui card should be visible
+        vaslui_card = drawer.get_by_text("Vaslui", exact=True).first
+        await vaslui_card.wait_for(state="visible", timeout=3000)
+        assert await vaslui_card.is_visible()
+
+        # Click Vaslui card to open detailed view
+        await vaslui_card.click()
+        await page.wait_for_timeout(300)
+
+        # Verify selected county deep dive elements
+        assert await drawer.get_by_text("Județ Selectat").is_visible()
+        assert await drawer.get_by_text("Fișă de Diagnoză Județeană (PDF)").is_visible()
+        pdf_link = drawer.get_by_role("link", name="Fișă de Diagnoză Județeană (PDF)")
+        pdf_href = await pdf_link.get_attribute("href")
+        assert "/api/v1/radar/county/Vaslui/export-pdf" in pdf_href
+
+        csv_link = drawer.get_by_role("link", name="Date UAT (CSV)")
+        csv_href = await csv_link.get_attribute("href")
+        assert "/api/v1/radar/export/csv?county=Vaslui" in csv_href
+
+        # Close drawer
+        close_btn = drawer.get_by_label("Închide panoul de raportare")
+        await close_btn.click()
+        await page.wait_for_timeout(300)
+        assert await drawer.count() == 0 or not await drawer.is_visible()
+
+        # Quick Export CSV in toolbar
+        export_csv_btn = page.get_by_role("link", name="Export CSV")
+        assert await export_csv_btn.is_visible()
+        export_href = await export_csv_btn.get_attribute("href")
+        assert "/api/v1/radar/export/csv" in export_href
 
 
 # =============================================================================

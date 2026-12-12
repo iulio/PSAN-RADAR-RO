@@ -1,0 +1,15 @@
+{
+  "dataset": "edat_lfse_14 — Early leavers from education and training",
+  "publisher": "Eurostat",
+  "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_14/default/table",
+  "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/edat_lfse_14",
+  "reference_date": "2022-12-31",
+  "indicator_id": "edat_lfse_14",
+  "variable": "early_leavers_rate",
+  "unit": "PC",
+  "geographic_level": "national",
+  "geo_codes_available": [
+    "RO"
+  ],
+  "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+}

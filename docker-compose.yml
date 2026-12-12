@@ -1,4 +1,35 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: psan-postgres
+    restart: unless-stopped
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-psan_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting PostgreSQL}
+      POSTGRES_DB: ${POSTGRES_DB:-psan_db}
+    volumes:
+      - psan-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U psan_user -d psan_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - psan-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - psan-network
+
   backend:
     build: ./backend
     container_name: psan-backend
@@ -6,15 +37,25 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Persist updated GeoJSON files without rebuilding the image
+      # Persist updated GeoJSON files and SQLite database without rebuilding the image
       - ./backend/data:/app/data
     environment:
+      DATABASE_URL: postgresql://psan_user:${POSTGRES_PASSWORD}@postgres:5432/psan_db
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
       LLM_API_MODE: ${LLM_API_MODE:-ollama}
-      LLM_TIMEOUT: ${LLM_TIMEOUT:-120}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-30}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET before starting the backend}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health/ready"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -33,6 +74,10 @@ services:
         condition: service_healthy
     networks:
       - psan-network
+
+volumes:
+  psan-pgdata:
+    driver: local
 
 networks:
   psan-network:

@@ -1,0 +1,15 @@
+{
+  "dataset": "lfst_r_lfu3rt — Unemployment rate by NUTS 2 region",
+  "publisher": "Eurostat",
+  "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/lfst_r_lfu3rt/default/table",
+  "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfst_r_lfu3rt",
+  "reference_date": "2022-12-31",
+  "indicator_id": "lfst_r_lfu3rt",
+  "variable": "unemployment_rate",
+  "unit": "PC",
+  "geographic_level": "national",
+  "geo_codes_available": [
+    "RO"
+  ],
+  "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+}

@@ -4,17 +4,45 @@ Comprehensive asynchronous tests for FastAPI backend, calculation engine, and We
 """
 
 import asyncio
+import copy
 import json
 import pytest
 import httpx
 import websockets
+from types import SimpleNamespace
 from typing import AsyncGenerator, Dict, Any, List
 from datetime import datetime
+from uuid import uuid4
 
 
 # =============================================================================
 # CONFIGURATION & FIXTURES
 # =============================================================================
+
+import sys
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+import starlette.routing
+_orig_router_init = starlette.routing.Router.__init__
+def _compat_router_init(self, *a, **kw):
+    kw.pop('on_startup', None)
+    kw.pop('on_shutdown', None)
+    _orig_router_init(self, *a, **kw)
+    self.on_startup = []
+    self.on_shutdown = []
+starlette.routing.Router.__init__ = _compat_router_init
+
+from fastapi import FastAPI
+FastAPI.max_body_size = None
+
+from main import app
+from field_surveys import update_uat_with_ground_truth
+
+
 
 BASE_URL = "http://127.0.0.1:8000"
 WS_URL = "ws://127.0.0.1:8000/api/v1/telemetry/ws"
@@ -27,18 +55,40 @@ TEST_SIRUTA_MODERATE = 200001  # Comuna Chiojdeni - MODERATE tier
 
 @pytest.fixture(scope="function")
 async def http_client() -> AsyncGenerator[httpx.AsyncClient, None]:
-    """Async HTTP client fixture with timeout."""
-    async with httpx.AsyncClient(base_url=BASE_URL, timeout=TIMEOUT) as client:
+    """Async HTTP client fixture with in-process ASGITransport."""
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test", timeout=TIMEOUT) as client:
         yield client
+
+
+_MAP_FEATURE_CACHE = None
+
+
+async def get_all_map_features(http_client: httpx.AsyncClient) -> list[dict]:
+    """Load and cache all county chunks returned by the bounded map API."""
+    global _MAP_FEATURE_CACHE
+    if _MAP_FEATURE_CACHE is None:
+        manifest_response = await http_client.get("/api/v1/radar/geojson/counties")
+        assert manifest_response.status_code == 200, manifest_response.text
+        manifest = manifest_response.json()
+        features = []
+        for county in manifest["counties"]:
+            response = await http_client.get(
+                "/api/v1/radar/geojson",
+                params={"county": county},
+            )
+            assert response.status_code == 200, response.text
+            assert len(response.content) <= 4 * 1024 * 1024
+            features.extend(response.json()["features"])
+        assert len(features) == manifest["uat_count"]
+        _MAP_FEATURE_CACHE = features
+    return _MAP_FEATURE_CACHE
 
 
 @pytest.fixture(scope="function")
 async def available_siruta(http_client: httpx.AsyncClient) -> int:
     """Get first available SIRUTA from GeoJSON for testing."""
-    response = await http_client.get("/api/v1/radar/geojson")
-    assert response.status_code == 200
-    geojson = response.json()
-    features = geojson.get("features", [])
+    features = await get_all_map_features(http_client)
     assert len(features) > 0, "No features found in GeoJSON"
     return int(features[0]["properties"]["siruta"])
 
@@ -46,19 +96,13 @@ async def available_siruta(http_client: httpx.AsyncClient) -> int:
 @pytest.fixture(scope="function")
 async def critical_siruta(http_client: httpx.AsyncClient) -> int:
     """Get a SIRUTA with CRITICAL or HIGH priority tier for testing."""
-    response = await http_client.get("/api/v1/radar/geojson")
-    assert response.status_code == 200
-    geojson = response.json()
-    features = geojson.get("features", [])
-    
+    features = await get_all_map_features(http_client)
     # Find a feature with HIGH or CRITICAL tier
     for feature in features:
         tier = feature["properties"].get("priority_tier", "")
-        if tier in ("HIGH", "CRITICAL"):
+        if tier in ("HIGH", "CRITICAL") and feature["properties"].get("rvi_score") is not None:
             return int(feature["properties"]["siruta"])
-    
-    # Fallback to first available
-    return int(features[0]["properties"]["siruta"])
+    pytest.fail("No assessed UAT with HIGH or CRITICAL priority was found")
 
 
 # =============================================================================
@@ -89,51 +133,108 @@ class TestHealthAndSpatialIntegrity:
 
     @pytest.mark.asyncio
     async def test_geojson_endpoint_returns_valid_feature_collection(self, http_client: httpx.AsyncClient):
-        """Verify GET /api/v1/radar/geojson returns valid RFC 7946 GeoJSON FeatureCollection."""
+        """Validate national coverage and the per-county web payload budget."""
         response = await http_client.get("/api/v1/radar/geojson")
-        
-        assert response.status_code == 200, f"GeoJSON endpoint failed: {response.text}"
-        
-        geojson = response.json()
-        
-        # Validate RFC 7946 FeatureCollection structure
-        assert geojson.get("type") == "FeatureCollection", "Root type must be 'FeatureCollection'"
-        assert "features" in geojson, "Missing 'features' array"
-        assert isinstance(geojson["features"], list), "'features' must be an array"
-        assert len(geojson["features"]) > 0, "FeatureCollection must contain at least one feature"
-        
-        # Validate each feature
-        required_properties = {"siruta", "uat_name", "rvi_score", "priority_tier"}
-        
-        for i, feature in enumerate(geojson["features"]):
-            # Feature structure
-            assert feature.get("type") == "Feature", f"Feature {i}: type must be 'Feature'"
-            assert "properties" in feature, f"Feature {i}: missing 'properties'"
-            assert "geometry" in feature, f"Feature {i}: missing 'geometry'"
-            
-            # Non-empty geometry
-            geometry = feature["geometry"]
-            assert geometry is not None, f"Feature {i}: geometry must not be null"
-            assert geometry.get("type") in ("Polygon", "MultiPolygon"), \
-                f"Feature {i}: geometry type must be Polygon or MultiPolygon"
-            assert "coordinates" in geometry, f"Feature {i}: geometry missing coordinates"
-            assert geometry["coordinates"], f"Feature {i}: coordinates must not be empty"
-            
-            # Required properties
+        assert response.status_code == 413, "Unchunked national GeoJSON must exceed the response budget"
+        manifest_response = await http_client.get("/api/v1/radar/geojson/counties")
+        assert manifest_response.status_code == 200
+        manifest = manifest_response.json()
+        assert manifest["uat_count"] == 3181
+        assert len(manifest["counties"]) == 42
+        quality = manifest["data_quality"]
+        assert quality["assessment_coverage"] == {
+            "available_uat_count": 741,
+            "total_uat_count": 3181,
+            "percentage": 23.3,
+        }
+        status_counts = quality["assessment_status_counts"]
+        assert status_counts["UNAVAILABLE"] == 2440
+        assert status_counts["GROUND_VERIFIED"] >= 1
+        assert status_counts["ESTIMATED"] + status_counts["GROUND_VERIFIED"] == 741
+        assert quality["metrics"]["i_sanitation"]["coverage"]["available_uat_count"] == 741
+        assert quality["metrics"]["population"]["coverage"]["available_uat_count"] == 3181
+        assert quality["metrics"]["population"]["reference_date"] == "2021-12-01"
+        assert quality["metrics"]["i_sanitation"]["freshness"] == "unknown"
+        assert quality["metrics"]["i_sanitation"]["reference_date"] is None
+        assert quality["boundaries"]["boundary_source"].startswith("ANCPI")
+
+        features = await get_all_map_features(http_client)
+        assert len(features) == 3181
+        sirutas = set()
+        for i, feature in enumerate(features):
+            assert feature.get("type") == "Feature", f"Feature {i}: invalid type"
+            geometry = feature.get("geometry") or {}
+            assert geometry.get("type") in ("Polygon", "MultiPolygon")
+            assert geometry.get("coordinates")
             props = feature["properties"]
-            missing_props = required_properties - set(props.keys())
-            assert not missing_props, f"Feature {i}: missing required properties: {missing_props}"
-            
-            # Property types and ranges
-            assert isinstance(props["siruta"], int), f"Feature {i}: siruta must be integer"
-            assert isinstance(props["uat_name"], str) and props["uat_name"], \
-                f"Feature {i}: uat_name must be non-empty string"
-            assert isinstance(props["rvi_score"], (int, float)), \
-                f"Feature {i}: rvi_score must be numeric"
-            assert 0 <= props["rvi_score"] <= 100, \
-                f"Feature {i}: rvi_score must be in range [0, 100]"
-            assert props["priority_tier"] in ("CRITICAL", "HIGH", "MODERATE"), \
-                f"Feature {i}: priority_tier must be CRITICAL, HIGH, or MODERATE"
+            assert isinstance(props.get("siruta"), int)
+            assert props.get("uat_name") and props.get("county")
+            sirutas.add(props["siruta"])
+            assert props["assessment_status"] in ("ESTIMATED", "GROUND_VERIFIED", "UNAVAILABLE")
+            if props["assessment_status"] == "UNAVAILABLE":
+                assert props["rvi_score"] is None
+                assert props["priority_tier"] is None
+                assert all(props[name] is None for name in (
+                    "i_sanitation", "i_energy", "i_education", "i_marginalization"
+                ))
+            else:
+                assert isinstance(props["rvi_score"], (int, float))
+                assert 0 <= props["rvi_score"] <= 100
+                assert props["priority_tier"] in ("CRITICAL", "HIGH", "MODERATE")
+                assert props["i_sanitation"] is not None
+                assert props["i_energy"] is not None
+                assert props["i_education"] is not None
+                assert props["i_marginalization"] is not None
+            assert isinstance(props["population"], int)
+        assert len(sirutas) == 3181
+
+    @pytest.mark.asyncio
+    async def test_unassessed_uat_dossier_requires_validated_indicators(
+        self,
+        http_client: httpx.AsyncClient,
+        monkeypatch: pytest.MonkeyPatch,
+    ):
+        from main import _siruta_index
+        target_siruta = next(iter(_siruta_index))
+        original_entry = _siruta_index[target_siruta]
+        mock_entry = copy.deepcopy(original_entry)
+        mock_entry["props"]["assessment_status"] = "UNAVAILABLE"
+        mock_entry["props"]["rvi_score"] = None
+        monkeypatch.setitem(_siruta_index, target_siruta, mock_entry)
+
+        response = await http_client.get(f"/api/v1/radar/uat/{target_siruta}/dossier")
+        assert response.status_code == 409
+        assert response.json()["detail"]["code"] == "assessment_unavailable"
+
+    @pytest.mark.asyncio
+    async def test_field_observation_does_not_fabricate_unavailable_aggregate_metrics(
+        self,
+        http_client: httpx.AsyncClient,
+    ):
+        features = await get_all_map_features(http_client)
+        source_feature = features[0]
+        feature = copy.deepcopy(source_feature)
+        feature["properties"]["assessment_status"] = "UNAVAILABLE"
+        feature["properties"]["rvi_score"] = None
+        feature["properties"]["i_sanitation"] = None
+        feature["properties"]["i_energy"] = None
+        feature["properties"]["i_education"] = None
+        feature["properties"]["field_surveys_count"] = 0
+        feature["properties"]["last_field_survey"] = None
+        survey = SimpleNamespace(
+            siruta=feature["properties"]["siruta"],
+            created_at="2026-01-01T00:00:00+00:00",
+            site_type="ISOLATED_HOUSEHOLD",
+        )
+        updated = update_uat_with_ground_truth({"features": [feature]}, survey)
+        props = updated["features"][0]["properties"]
+        assert props["assessment_status"] == "UNAVAILABLE"
+        assert props["rvi_score"] is None
+        assert props["i_sanitation"] is None
+        assert props["i_energy"] is None
+        assert props["i_education"] is None
+        assert props["field_surveys_count"] == 1
+        assert props["last_field_survey"] == survey.created_at
 
 
 # =============================================================================
@@ -378,7 +479,7 @@ class TestFieldSurveyBatchIngestion:
         # Create two valid survey records
         surveys = [
             {
-                "survey_id": "test-survey-001",
+                "survey_id": f"test-survey-{uuid4()}",
                 "siruta": critical_siruta,
                 "uat_name": "Test UAT",
                 "county": "Test County",
@@ -412,7 +513,7 @@ class TestFieldSurveyBatchIngestion:
                 "created_at": datetime.now().isoformat()
             },
             {
-                "survey_id": "test-survey-002",
+                "survey_id": f"test-survey-{uuid4()}",
                 "siruta": critical_siruta,
                 "uat_name": "Test UAT",
                 "county": "Test County",
@@ -463,7 +564,7 @@ class TestFieldSurveyBatchIngestion:
     async def test_sync_batch_duplicate_survey_returns_error(self, http_client: httpx.AsyncClient, critical_siruta: int):
         """Test syncing duplicate survey returns appropriate error."""
         survey = {
-            "survey_id": "test-duplicate-001",
+            "survey_id": f"test-duplicate-{uuid4()}",
             "siruta": critical_siruta,
             "uat_name": "Test UAT",
             "county": "Test County",
@@ -537,7 +638,8 @@ class TestIoTTelemetryWebSocket:
         async def websocket_listener():
             nonlocal alert_payload
             try:
-                async with websockets.connect(WS_URL) as ws:
+                async with websockets.connect(WS_URL, open_timeout=2.0) as ws:
+
                     # Wait for alert message
                     async for message in ws:
                         data = json.loads(message)
@@ -671,6 +773,13 @@ class TestUATDossier:
         assert "recommended_interventions" in data
         assert "eligible_eu_funding_lines" in data
         assert "engineering_justification" in data
+        assert "data_quality" in data
+        assert data["data_quality"]["metrics"]["i_sanitation"]["value_status"] in (
+            "estimated",
+            "field_verified",
+        )
+        assert data["data_quality"]["metrics"]["i_sanitation"]["source_name"]
+        assert "nu sunt documentate" in data["engineering_justification"]["text"]
         
         # Validate UAT profile
         profile = data["uat_profile"]
@@ -795,8 +904,160 @@ class TestAdvancedModules:
 
 
 # =============================================================================
+# TEST EWB COMMAND CENTER MODULES (Projects, Grants, Know-How)
+# =============================================================================
+
+class TestEWBCommandCenterModules:
+    """End-to-end verification of the unified EWB Command Center APIs."""
+
+    @pytest.mark.asyncio
+    async def test_projects_pipeline_crud_and_promotion(
+        self,
+        http_client: httpx.AsyncClient,
+        critical_siruta: int,
+    ):
+        # 1. List seeded projects
+        list_res = await http_client.get("/api/v1/projects")
+        assert list_res.status_code == 200
+        projects = list_res.json()
+        assert len(projects) >= 4
+        assert any(p["stage"] in ("TRIAGE", "FUNDING_CSR", "OPERATIONS_IOT") for p in projects)
+
+        # 2. Promote a vulnerable UAT directly into the pipeline
+        promote_res = await http_client.post(
+            f"/api/v1/projects/promote-uat/{critical_siruta}?default_lead=Ing.%20Test%20EWB"
+        )
+        assert promote_res.status_code == 201
+        promoted = promote_res.json()
+        proj_id = promoted["project_id"]
+        assert promoted["siruta"] == critical_siruta
+        assert promoted["stage"] == "TRIAGE"
+        assert promoted["estimated_capex_eur"] > 0
+
+        try:
+            # 3. Update project stage to FIELD_SURVEY
+            update_res = await http_client.put(
+                f"/api/v1/projects/{proj_id}",
+                json={"stage": "FIELD_SURVEY", "notes": "Audit de teren programat."},
+            )
+            assert update_res.status_code == 200
+            updated = update_res.json()
+            assert updated["stage"] == "FIELD_SURVEY"
+            assert "Audit" in updated["notes"]
+
+            # 4. Verify filtered retrieval
+            filter_res = await http_client.get("/api/v1/projects?stage=FIELD_SURVEY")
+            assert filter_res.status_code == 200
+            assert any(p["project_id"] == proj_id for p in filter_res.json())
+        finally:
+            # 5. Clean up created project
+            del_res = await http_client.delete(f"/api/v1/projects/{proj_id}")
+            assert del_res.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_funding_hub_grants_and_stats(self, http_client: httpx.AsyncClient):
+        # 1. Fetch funding pipeline statistics
+        stats_res = await http_client.get("/api/v1/funding/stats")
+        assert stats_res.status_code == 200
+        stats = stats_res.json()
+        assert stats["total_projects"] >= 4
+        assert stats["total_grants"] >= 3
+        assert stats["total_grant_requested_eur"] > 0
+        assert stats["avg_etf_score"] > 80.0
+
+        # 2. List tracked grants
+        grants_res = await http_client.get("/api/v1/funding/grants")
+        assert grants_res.status_code == 200
+        grants = grants_res.json()
+        assert len(grants) >= 3
+
+        # 3. Create a test grant application linked to first project
+        first_proj_id = grants[0]["project_id"]
+        create_res = await http_client.post(
+            "/api/v1/funding/grants",
+            json={
+                "project_id": first_proj_id,
+                "programme_key": "PoIDS",
+                "call_code": "PEO/TEST/CALL/2026",
+                "managing_authority": "MIPE",
+                "status": "DRAFTING",
+                "grant_amount_eur": 52000.0,
+                "uat_cofinancing_eur": 1200.0,
+                "csr_matching_eur": 15000.0,
+                "etf_score": 91.5,
+            },
+        )
+        assert create_res.status_code == 201
+        created_grant = create_res.json()
+        grant_id = created_grant["grant_id"]
+        assert created_grant["grant_amount_eur"] == 52000.0
+
+        try:
+            # 4. Update grant status to SUBMITTED and add MySMIS code
+            up_res = await http_client.put(
+                f"/api/v1/funding/grants/{grant_id}",
+                json={"status": "SUBMITTED", "mysmis_code": "SMIS-999888"},
+            )
+            assert up_res.status_code == 200
+            assert up_res.json()["status"] == "SUBMITTED"
+            assert up_res.json()["mysmis_code"] == "SMIS-999888"
+        finally:
+            del_grant = await http_client.delete(f"/api/v1/funding/grants/{grant_id}")
+            assert del_grant.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_knowhow_library_and_volunteer_field_notes(self, http_client: httpx.AsyncClient):
+        # 1. List technical standards
+        articles_res = await http_client.get("/api/v1/knowhow/articles")
+        assert articles_res.status_code == 200
+        articles = articles_res.json()
+        assert len(articles) >= 5
+        categories = {a["category"] for a in articles}
+        assert "SOLAR_BESS" in categories
+        assert "WATER_SANITATION" in categories
+        assert ("EDUPOD" in categories or "EDUPOD_MODULAR" in categories)
+        assert "LEGAL_PERMITTING" in categories
+
+
+        # 2. Retrieve detailed Markdown article (SR EN 62124)
+        art_id = articles[0]["article_id"]
+        single_res = await http_client.get(f"/api/v1/knowhow/articles/{art_id}")
+        assert single_res.status_code == 200
+        article = single_res.json()
+        assert len(article["content_markdown"]) > 200
+        assert any(standard in article["normative_ref"] for standard in ("SR EN", "NTPA", "ISO", "Legea", "NP"))
+
+
+        # 3. Post a volunteer field note
+        note_res = await http_client.post(
+            "/api/v1/knowhow/notes",
+            json={
+                "article_id": art_id,
+                "author_name": "Ing. Cristian Vlădescu",
+                "qualification": "Inginer Energetician ANRE",
+                "county": "Tulcea",
+                "title": "Experiență montaj fotovoltaic sol nisipos",
+                "note_text": "Ancorarea structurii a necesitat picheți galvanizați suplimentari de 1.8m lungime.",
+            },
+        )
+        assert note_res.status_code == 201
+        created_note = note_res.json()
+        note_id = created_note["note_id"]
+        assert created_note["author_name"] == "Ing. Cristian Vlădescu"
+
+        try:
+            # 4. List volunteer notes and assert note is returned
+            notes_res = await http_client.get("/api/v1/knowhow/notes")
+            assert notes_res.status_code == 200
+            assert any(n["note_id"] == note_id for n in notes_res.json())
+        finally:
+            del_note = await http_client.delete(f"/api/v1/knowhow/notes/{note_id}")
+            assert del_note.status_code == 200
+
+
+# =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
 
 if __name__ == "__main__":
-    pytest.main([__file__, "-v", "--tb=short"])
+    pytest.main([__file__, "-v", "--tb=short"])

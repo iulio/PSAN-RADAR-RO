@@ -1,0 +1,15 @@
+{
+  "dataset": "RPL 2021, tabelul 3.15 — populația rezidentă de 7 ani și peste după nivelul de instruire",
+  "publisher": "Institutul Național de Statistică (INS)",
+  "landing_page_url": "https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-demografice/",
+  "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-3.15.xlsx",
+  "reference_date": "2021-12-01",
+  "workbook": "Tabel-3.15.xlsx",
+  "worksheet": "TAB 3.15_RPL2021",
+  "header_row": 5,
+  "column_names": ["county", "siruta", "name", "pop_7plus", "no_school", "primary", "gymnasium", "high_school", "higher"],
+  "sha256": "PLACEHOLDER_REPLACE_WITH_ACTUAL_SHA256",
+  "join_key": "SIRUTA",
+  "license_note": "Date statistice oficiale INS; pagina sursă și data de referință trebuie păstrate la reutilizare.",
+  "notes": "Se importă exclusiv rândurile al căror cod SIRUTA corespunde exact unui UAT din registrul național. Rata de scolarizare este calculată ca populație cu cel puțin învățământ primar / populație 7+ ani. Indicatorul i_education folosește 1 - rata_scolarizare ca proxy pentru risc educațional/abandon școlar."
+}

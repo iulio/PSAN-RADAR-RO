@@ -22,6 +22,7 @@ from __future__ import annotations
 import io
 import json
 from datetime import datetime
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
@@ -145,17 +146,34 @@ def _indicators_table(d: dict) -> KeepTogether:
     deficits = d["identified_deficits"]
     marg = d.get("i_marginalization")
     marg_pct = _pct(marg * 100) if marg is not None else "n/d"
+    metric_metadata = d.get("data_quality", {}).get("metrics", {})
+
+    def provenance(key: str) -> str:
+        metadata = metric_metadata.get(key, {})
+        coverage = metadata.get("coverage", {})
+        available = coverage.get("available_uat_count")
+        total = coverage.get("total_uat_count")
+        coverage_label = f"{available}/{total} UAT-uri" if available is not None and total is not None else "necunoscută"
+        source = escape(str(metadata.get("source_name") or "Sursă nedocumentată"))
+        freshness = escape(str(metadata.get("freshness") or "unknown"))
+        last_updated = escape(str(metadata.get("last_updated") or "necunoscută"))
+        value_status = escape(str(metadata.get("value_status") or "necunoscut"))
+        return (
+            f"{source}<br/>Statut: {value_status}<br/>Ultima actualizare: {last_updated}"
+            f"<br/>Prospecțime: {freshness}<br/>Acoperire: {coverage_label}"
+        )
+
     header = [Paragraph("Indicator", S_CELL_B), Paragraph("Valoare", S_CELL_B),
-              Paragraph("Sursă oficială", S_CELL_B), Paragraph("Prag critic", S_CELL_B)]
+             Paragraph("Sursă / calitatea datelor", S_CELL_B), Paragraph("Prag critic", S_CELL_B)]
     rows = [
         ["Canalizare & Salubritate (gospodării fără racord)",
-         _pct(deficits["sanitation_percent"]), "INS — RPL 2021", "≥ 50%"],
+        _pct(deficits["sanitation_percent"]), provenance("i_sanitation"), "≥ 50%"],
         ["Sărăcie Energetică (gospodării neconectate la rețea)",
-         _pct(deficits["offgrid_percent"]), "Ministerul Energiei / România fără Lumină", "≥ 50%"],
+        _pct(deficits["offgrid_percent"]), provenance("i_energy"), "≥ 50%"],
         ["Risc de Abandon Școlar",
-         _pct(deficits["education_risk_percent"]), "MATE / SIIIR", "≥ 50%"],
+        _pct(deficits["education_risk_percent"]), provenance("i_education"), "≥ 50%"],
         ["Indice Marginalizare Comunitară (LHDI)",
-         marg_pct, "PNUD / INS", "≥ 50%"],
+        marg_pct, provenance("i_marginalization"), "≥ 50%"],
     ]
     data = [header] + [[Paragraph(str(c), S_CELL) for c in r] for r in rows]
     t = Table(data, colWidths=[CONTENT_W * 0.40, CONTENT_W * 0.13,
@@ -174,7 +192,13 @@ def _indicators_table(d: dict) -> KeepTogether:
         else:
             style.append(("BACKGROUND", (0, i), (-1, i), colors.white))
     t.setStyle(TableStyle(style))
-    return KeepTogether([Paragraph("2. INDICATORI DETALIAȚI DE VULNERABILITATE", S_H2), t])
+    note = Paragraph(
+        "Prospecțimea este necunoscută dacă setul nu documentează data sursei. "
+        "Acoperirea indică UAT-urile cu valoare disponibilă, nu validarea sau reprezentativitatea acesteia. "
+        "Incertitudinea statistică nu este cuantificată.",
+        S_FOOT,
+    )
+    return KeepTogether([Paragraph("2. INDICATORI DETALIAȚI DE VULNERABILITATE", S_H2), t, Spacer(1, 2), note])
 
 
 def _interventions_matrix(d: dict) -> KeepTogether:

@@ -1,7 +1,7 @@
 [
   {
     "survey_id": "test-survey-001",
-    "siruta": 210003,
+    "siruta": 20313,
     "uat_name": "Test UAT",
     "county": "Test County",
     "site_type": "ISOLATED_HOUSEHOLD",
@@ -9,7 +9,7 @@
       "latitude": 45.0,
       "longitude": 25.0,
       "accuracy_meters": 5.0,
-      "timestamp": "2026-10-05T18:58:59.527546"
+      "timestamp": "2026-12-05T01:35:27.663697"
     },
     "surveyor_name": "Test Engineer",
     "energy_audit": {
@@ -30,13 +30,13 @@
       "school_age_children_not_attending": 1
     },
     "photos": [],
-    "verified_at": "2026-10-05T15:58:59.529990+00:00",
+    "verified_at": "2026-12-04T23:35:27.706542+00:00",
     "verified_by": "field_engineer",
     "ground_truth": true
   },
   {
     "survey_id": "test-survey-002",
-    "siruta": 210003,
+    "siruta": 20313,
     "uat_name": "Test UAT",
     "county": "Test County",
     "site_type": "RURAL_SCHOOL",
@@ -44,7 +44,7 @@
       "latitude": 45.1,
       "longitude": 25.1,
       "accuracy_meters": 3.0,
-      "timestamp": "2026-10-05T18:58:59.527570"
+      "timestamp": "2026-12-05T01:35:27.663737"
     },
     "surveyor_name": "Test Engineer",
     "energy_audit": {
@@ -65,13 +65,13 @@
       "school_age_children_not_attending": 10
     },
     "photos": [],
-    "verified_at": "2026-10-05T15:58:59.529990+00:00",
+    "verified_at": "2026-12-04T23:35:27.706542+00:00",
     "verified_by": "field_engineer",
     "ground_truth": true
   },
   {
     "survey_id": "test-duplicate-001",
-    "siruta": 210003,
+    "siruta": 20313,
     "uat_name": "Test UAT",
     "county": "Test County",
     "site_type": "ISOLATED_HOUSEHOLD",
@@ -79,7 +79,7 @@
       "latitude": 45.0,
       "longitude": 25.0,
       "accuracy_meters": 5.0,
-      "timestamp": "2026-10-05T18:59:00.958352"
+      "timestamp": "2026-12-05T01:35:46.353665"
     },
     "surveyor_name": "Test Engineer",
     "energy_audit": {
@@ -100,7 +100,1228 @@
       "school_age_children_not_attending": 1
     },
     "photos": [],
-    "verified_at": "2026-10-05T15:59:00.959302+00:00",
+    "verified_at": "2026-12-04T23:36:04.870686+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-3fbdd745-e9ec-4edf-8c40-3dc29a5dbb63",
+    "version": 2,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T02:45:29.898310"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T00:45:29.942364+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-10f35a5c-491a-483a-ac4a-d7014a4d68b5",
+    "version": 3,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T02:45:29.898648"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T00:45:29.942364+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-dc18c3f8-65d0-4c64-a8ea-838304bde90d",
+    "version": 4,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T02:45:44.119187"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T00:45:44.126184+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-e2cc1e80-372a-49a9-921c-68008aa4b565",
+    "version": 5,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T04:10:39.792985"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T02:10:39.839956+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-d1f9dce1-e687-42d5-a4b9-def1901c1b90",
+    "version": 6,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T04:10:39.793048"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T02:10:39.839956+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-09cde4cf-f0de-4ab5-b8ad-005b71e567ee",
+    "version": 7,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T04:10:59.300910"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T02:10:59.319023+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-011add34-dc92-4510-8528-2814829d4a92",
+    "version": 8,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T04:21:47.479344"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T02:21:47.549294+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-d98fa5e4-21bd-43a2-bce7-4cf2b3d20b9e",
+    "version": 9,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T04:21:47.481357"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T02:21:47.549294+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-79f76be4-5864-4a56-941f-cadb865d0cb3",
+    "version": 10,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T04:22:13.050767"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T02:22:13.065196+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-f887823c-aa7a-4cce-b47c-39dc07b44e39",
+    "version": 11,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T20:56:06.320685"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T18:56:06.326078+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-585fa85e-26d3-4399-9cd7-3eca615004be",
+    "version": 12,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T20:56:06.320696"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T18:56:06.326078+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-f42772af-4e5f-42b1-893e-664cab638311",
+    "version": 13,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T20:56:09.618564"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T18:56:09.619695+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-26df901d-b65b-4bae-b80c-480c2a60577b",
+    "version": 14,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T20:56:38.116434"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T18:56:38.122037+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-554f417b-da01-418b-b324-f37fa5402fde",
+    "version": 15,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T20:56:38.116445"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T18:56:38.122037+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-493997fa-2b0b-4c85-8357-7e9eef50d179",
+    "version": 16,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T20:56:41.376366"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T18:56:41.377456+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-a45a3b28-afe8-4397-a615-c392a60a2d59",
+    "version": 17,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T21:09:52.662499"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:09:52.667590+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-6dc30a39-38bd-4140-ae38-7d9ed510f6f9",
+    "version": 18,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T21:09:52.662511"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:09:52.667590+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-8875ee9c-7751-4768-836c-2d56e289c192",
+    "version": 19,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T21:09:56.139197"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:09:56.140344+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-26edf03c-a331-4da4-bbd4-db711b61db22",
+    "version": 20,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T21:10:40.483882"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:10:40.489078+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-680577a5-33ee-413e-8358-1557573e0e05",
+    "version": 21,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T21:10:40.483892"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:10:40.489078+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-c5efd3a5-2ccf-4469-bb65-26d39d8b66da",
+    "version": 22,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T21:10:44.203132"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:10:44.204448+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-8a9461a6-f7fe-43ac-afa1-a3860491a7c7",
+    "version": 23,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T21:15:08.911353"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:15:08.916680+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-a4334321-5909-44ff-92a2-4d49f852fa7b",
+    "version": 24,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T21:15:08.911363"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:15:08.916680+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-32a17f59-bb1a-496c-8161-e8610a4d3a5f",
+    "version": 25,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T21:15:11.978759"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T19:15:11.979886+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-7a6440f2-a304-4fe2-82b1-44cdec8ca619",
+    "version": 26,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T22:41:45.461809"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T20:41:45.493982+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-0335c932-051c-48ea-ab12-c34c2129be0a",
+    "version": 27,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T22:41:45.461866"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T20:41:45.493982+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-2b1d207e-e41a-473a-a083-e61d4710b3b1",
+    "version": 28,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T22:42:03.057919"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T20:42:03.062475+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-c3b2432e-7727-495f-b1f4-2e3157154318",
+    "version": 29,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T23:22:32.682019"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T21:22:32.690856+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-a816fdb9-8528-4fe4-aad5-103655b06ea2",
+    "version": 30,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T23:22:32.682031"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T21:22:32.690856+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-2b7f4d95-4013-47d2-ba53-632f9e65807a",
+    "version": 31,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T23:22:37.912090"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T21:22:37.913217+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-a36e3f68-3fa6-42d2-9469-5e5741fa2aa9",
+    "version": 32,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T23:25:14.747655"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T21:25:14.754922+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-survey-01cde3a4-0a4b-4f27-a4b1-cd24600cb67c",
+    "version": 33,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "RURAL_SCHOOL",
+    "location": {
+      "latitude": 45.1,
+      "longitude": 25.1,
+      "accuracy_meters": 3.0,
+      "timestamp": "2026-12-05T23:25:14.747668"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "PORTABLE_GENSET",
+      "roof_type": "CERAMIC_TILE",
+      "roof_orientation": "SOUTH_EAST",
+      "estimated_daily_kwh_need": 15.0
+    },
+    "sanitation_audit": {
+      "water_source": "SHALLOW_WELL_UNTESTED",
+      "current_toilet_type": "OPEN_OUTHOUSE_DRY",
+      "distance_to_nearest_well_meters": 50.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 120,
+      "minors_under_18": 100,
+      "school_age_children_not_attending": 10
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T21:25:14.754922+00:00",
+    "verified_by": "field_engineer",
+    "ground_truth": true
+  },
+  {
+    "survey_id": "test-duplicate-eaad7b4e-5220-4e04-a357-0bc0f69ed4b1",
+    "version": 34,
+    "base_version": null,
+    "siruta": 20313,
+    "uat_name": "Test UAT",
+    "county": "Test County",
+    "site_type": "ISOLATED_HOUSEHOLD",
+    "location": {
+      "latitude": 45.0,
+      "longitude": 25.0,
+      "accuracy_meters": 5.0,
+      "timestamp": "2026-12-05T23:25:19.543944"
+    },
+    "surveyor_name": "Test Engineer",
+    "energy_audit": {
+      "current_power_source": "NONE",
+      "roof_type": "SHEET_METAL",
+      "roof_orientation": "SOUTH",
+      "estimated_daily_kwh_need": 3.5
+    },
+    "sanitation_audit": {
+      "water_source": "NONE_HAULED",
+      "current_toilet_type": "NONE",
+      "distance_to_nearest_well_meters": 100.0,
+      "suitable_land_for_wetland": true
+    },
+    "social_vulnerability": {
+      "inhabitant_count": 4,
+      "minors_under_18": 2,
+      "school_age_children_not_attending": 1
+    },
+    "photos": [],
+    "verified_at": "2026-12-05T21:25:19.545072+00:00",
     "verified_by": "field_engineer",
     "ground_truth": true
   }
