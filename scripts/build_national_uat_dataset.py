@@ -309,7 +309,7 @@ def siruta_to_county(siruta: int) -> str:
 def fetch_all_uat_features() -> gpd.GeoDataFrame:
     """Fetch all UAT features from ANCPI ArcGIS FeatureServer with pagination."""
     print(f"[1/5] Fetching UAT boundaries from ANCPI ArcGIS FeatureServer...")
-    
+
     # First, get total count
     count_url = f"{UAT_SOURCE_URL}/query"
     count_params = {
@@ -325,7 +325,7 @@ def fetch_all_uat_features() -> gpd.GeoDataFrame:
     # Fetch all features with pagination
     all_features = []
     offset = 0
-    
+
     while offset < total_count:
         query_params = {
             "where": "nationalLevel = '3rdOrder'",
@@ -336,20 +336,20 @@ def fetch_all_uat_features() -> gpd.GeoDataFrame:
             "returnGeometry": "true",
             "outSR": "4326"  # Request WGS84 output
         }
-        
+
         resp = requests.get(count_url, params=query_params, timeout=120)
         resp.raise_for_status()
         data = resp.json()
-        
+
         features = data.get("features", [])
         if not features:
             break
-            
+
         all_features.extend(features)
         print(f"      Fetched {len(features)} features (offset {offset}, total {len(all_features)})")
-        
+
         offset += MAX_RECORD_COUNT
-        
+
         # Check if we've hit the transfer limit
         if data.get("properties", {}).get("exceededTransferLimit", False):
             continue
@@ -357,16 +357,16 @@ def fetch_all_uat_features() -> gpd.GeoDataFrame:
             break
 
     print(f"      Total features fetched: {len(all_features)}")
-    
+
     # Convert to GeoDataFrame (already in WGS84 due to outSR=4326)
     gdf = gpd.GeoDataFrame.from_features(all_features, crs="EPSG:4326")
-    
+
     # Debug: print all columns and sample values
     print(f"      Available columns: {list(gdf.columns)}")
     for col in ['nationalLevelName_1', 'name_2', 'name_3', 'nationalLevelName_2', 'nationalLevelName_3']:
         if col in gdf.columns:
             print(f"      {col} sample: {gdf[col].unique()[:10]}")
-    
+
     return gdf
 
 

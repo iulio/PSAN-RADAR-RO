@@ -14,6 +14,7 @@ import {
   getPendingSurveysCount,
   generateUUID
 } from '../lib/indexeddb';
+import { authRequest, getAuthToken } from '../lib/auth';
 
 // ============================================================================
 // CONSTANTS & CONFIGURATION
@@ -416,6 +417,7 @@ export default function FieldSurveyPWA({ onBackToMap, initialUat }) {
   const [completedSteps, setCompletedSteps] = useState(new Set());
   const [stepErrors, setStepErrors] = useState({});
   const [statusMessage, setStatusMessage] = useState(null);
+  const [accessToken, setAccessToken] = useState(getAuthToken());
   const [surveyData, setSurveyData] = useState({
     siruta: initialUat?.siruta || '',
     uat_name: initialUat?.uat_name || '',
@@ -449,7 +451,7 @@ export default function FieldSurveyPWA({ onBackToMap, initialUat }) {
         return;
       }
 
-      const response = await fetch('/api/v1/surveys/sync-batch', {
+      const response = await authRequest('/api/v1/surveys/sync-batch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ surveys: pendingSurveys })
@@ -457,12 +459,15 @@ export default function FieldSurveyPWA({ onBackToMap, initialUat }) {
 
       if (response.ok) {
         const result = await response.json();
+        const acceptedIds = new Set(result.synced_survey_ids || pendingSurveys.map((survey) => survey.survey_id));
         for (const survey of pendingSurveys) {
-          await updateSurveySyncStatus(survey.survey_id, 'SYNCED');
+          if (acceptedIds.has(survey.survey_id)) {
+            await updateSurveySyncStatus(survey.survey_id, 'SYNCED');
+          }
         }
         const count = await getPendingSurveysCount();
         setPendingCount(count);
-        setStatusMessage(`Sincronizare completă! ${result.synced_count} fișe au fost transmise la server.`);
+        setStatusMessage(`${result.synced_count} fișe transmise; ${result.failed_count} respinse. ${result.errors?.join(' ') || ''}`);
       } else {
         const error = await response.json();
         throw new Error(error.detail || 'Eroare la sincronizare');
@@ -674,6 +679,17 @@ export default function FieldSurveyPWA({ onBackToMap, initialUat }) {
       const count = await getPendingSurveysCount();
       setPendingCount(count);
       setStatusMessage('Fișa de teren a fost salvată local în IndexedDB! Se poate sincroniza cu serverul.');
+
+      // Register background sync for offline-first PWA
+      if ('serviceWorker' in navigator && 'sync' in window.ServiceWorkerRegistration.prototype) {
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          await registration.sync.register('sync-surveys');
+          console.log('Background sync registered for sync-surveys');
+        } catch (syncError) {
+          console.warn('Background sync registration failed:', syncError);
+        }
+      }
     } catch (error) {
       console.error('Save failed:', error);
       setStatusMessage('Eroare la salvarea locală în IndexedDB.');
@@ -706,6 +722,19 @@ export default function FieldSurveyPWA({ onBackToMap, initialUat }) {
         </div>
 
         <div className="flex items-center gap-2 ml-auto">
+          <label className="sr-only" htmlFor="field-access-token">Token de acces pentru sincronizare</label>
+          <input
+            id="field-access-token"
+            type="password"
+            autoComplete="off"
+            value={accessToken}
+            onChange={(event) => {
+              setAccessToken(event.target.value);
+              sessionStorage.setItem('psan_access_token', event.target.value);
+            }}
+            placeholder="Token acces"
+            className="w-28 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+          />
           <ConnectionStatus isOnline={isOnline} />
           <SyncStatusBadge
             pendingCount={pendingCount}

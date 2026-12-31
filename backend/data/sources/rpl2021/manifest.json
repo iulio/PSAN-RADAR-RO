@@ -1,0 +1,13 @@
+{
+  "dataset": "RPL 2021, tabelul 1.22 — populația rezidentă pe sexe, județe, municipii, orașe, comune și sate",
+  "publisher": "Institutul Național de Statistică (INS)",
+  "landing_page_url": "https://www.recensamantromania.ro/rezultate-rpl-2021/rezultate-definitive-caracteristici-demografice/",
+  "source_url": "https://www.recensamantromania.ro/wp-content/uploads/2023/05/Tabel-1.22.xlsx",
+  "reference_date": "2021-12-01",
+  "workbook": "Tabel-1.22.xlsx",
+  "worksheet": "TAB 1.22_RPL2021",
+  "sha256": "3f866efe829107bc42f804889197e884c394b8a1e8d4ee58d67c522e5379f983",
+  "join_key": "SIRUTA",
+  "license_note": "Date statistice oficiale INS; pagina sursă și data de referință trebuie păstrate la reutilizare.",
+  "notes": "Se importă exclusiv rândurile al căror cod SIRUTA corespunde exact unui UAT din registrul național. Nu se deduc gospodării sau alți indicatori din populație."
+}

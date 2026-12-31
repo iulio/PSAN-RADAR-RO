@@ -1,0 +1,15 @@
+{
+  "dataset": "ilc_peps01 — People at risk of poverty or social exclusion",
+  "publisher": "Eurostat",
+  "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/ilc_peps01/default/table",
+  "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_peps01",
+  "reference_date": "2022-12-31",
+  "indicator_id": "ilc_peps01",
+  "variable": "poverty_risk_rate",
+  "unit": "PC",
+  "geographic_level": "national",
+  "geo_codes_available": [
+    "RO"
+  ],
+  "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+}

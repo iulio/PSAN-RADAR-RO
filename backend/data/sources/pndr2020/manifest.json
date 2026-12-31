@@ -1,0 +1,12 @@
+{
+  "dataset": "Proiecte PNDR 2014-2020 - AFIR",
+  "publisher": "Agentia pentru Finantarea Investitiilor Rurale (AFIR)",
+  "landing_page_url": "https://data.gov.ro/dataset/a2884dcf-4709-46ca-90f0-22801d36634e",
+  "source_url": "https://data.gov.ro/dataset/a2884dcf-4709-46ca-90f0-22801d36634e/resource/e8fae8af-a928-441d-a68e-a42b494b81a7/download/proiectepndr2020.csv",
+  "reference_date": "2020-12-31",
+  "workbook": "proiectepndr2020.csv",
+  "sha256": "6ffadbe52305f8374a3d0155812534439116d9401b5e1a33454a0b78757b7a5d",
+  "join_key": "siruta",
+  "license_note": "Date deschise AFIR via data.gov.ro; licență deschisă pentru reutilizare.",
+  "notes": "Se importă exclusiv proiectele al căror cod SIRUTA corespunde exact unui UAT din registrul național. Sumele sunt în RON. Proiecte classifyate pe sectoare (apă/canalizare, energie, educație) pe baza cuvintelor cheie din titlul proiectului."
+}

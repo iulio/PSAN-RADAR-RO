@@ -1,0 +1,15 @@
+{
+  "dataset": "isoc_r_broad_h — Households with broadband access",
+  "publisher": "Eurostat",
+  "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_broad_h/default/table",
+  "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_r_broad_h",
+  "reference_date": "2022-12-31",
+  "indicator_id": "isoc_r_broad_h",
+  "variable": "broadband_access_rate",
+  "unit": "PC_HH",
+  "geographic_level": "national",
+  "geo_codes_available": [
+    "RO"
+  ],
+  "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+}

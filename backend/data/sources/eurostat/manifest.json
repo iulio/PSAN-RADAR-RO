@@ -1,0 +1,97 @@
+{
+  "source_type": "eurostat_regional_indicators",
+  "publisher": "Eurostat",
+  "reference_date": "2022-12-31",
+  "indicators": {
+    "edat_lfse_14": {
+      "dataset": "edat_lfse_14 — Early leavers from education and training",
+      "publisher": "Eurostat",
+      "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_14/default/table",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/edat_lfse_14",
+      "reference_date": "2022-12-31",
+      "indicator_id": "edat_lfse_14",
+      "variable": "early_leavers_rate",
+      "unit": "PC",
+      "geographic_level": "national",
+      "geo_codes_available": [
+        "RO"
+      ],
+      "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+    },
+    "ilc_mdes01": {
+      "dataset": "ilc_mdes01 — Inability to keep home adequately warm",
+      "publisher": "Eurostat",
+      "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/ilc_mdes01/default/table",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_mdes01",
+      "reference_date": "2022-12-31",
+      "indicator_id": "ilc_mdes01",
+      "variable": "energy_poverty_rate",
+      "unit": "PC",
+      "geographic_level": "national",
+      "geo_codes_available": [
+        "RO"
+      ],
+      "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+    },
+    "ilc_peps01": {
+      "dataset": "ilc_peps01 — People at risk of poverty or social exclusion",
+      "publisher": "Eurostat",
+      "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/ilc_peps01/default/table",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_peps01",
+      "reference_date": "2022-12-31",
+      "indicator_id": "ilc_peps01",
+      "variable": "poverty_risk_rate",
+      "unit": "PC",
+      "geographic_level": "national",
+      "geo_codes_available": [
+        "RO"
+      ],
+      "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+    },
+    "isoc_r_broad_h": {
+      "dataset": "isoc_r_broad_h — Households with broadband access",
+      "publisher": "Eurostat",
+      "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_broad_h/default/table",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_r_broad_h",
+      "reference_date": "2022-12-31",
+      "indicator_id": "isoc_r_broad_h",
+      "variable": "broadband_access_rate",
+      "unit": "PC_HH",
+      "geographic_level": "national",
+      "geo_codes_available": [
+        "RO"
+      ],
+      "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+    },
+    "lfst_r_lfu3rt": {
+      "dataset": "lfst_r_lfu3rt — Unemployment rate by NUTS 2 region",
+      "publisher": "Eurostat",
+      "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/lfst_r_lfu3rt/default/table",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfst_r_lfu3rt",
+      "reference_date": "2022-12-31",
+      "indicator_id": "lfst_r_lfu3rt",
+      "variable": "unemployment_rate",
+      "unit": "PC",
+      "geographic_level": "national",
+      "geo_codes_available": [
+        "RO"
+      ],
+      "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+    },
+    "nama_10r_2gdp": {
+      "dataset": "nama_10r_2gdp — GDP per capita by NUTS 2 region",
+      "publisher": "Eurostat",
+      "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/table",
+      "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_2gdp",
+      "reference_date": "2022-12-31",
+      "indicator_id": "nama_10r_2gdp",
+      "variable": "gdp_per_capita_eur",
+      "unit": "EUR_HAB",
+      "geographic_level": "national",
+      "geo_codes_available": [
+        "RO"
+      ],
+      "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+    }
+  }
+}

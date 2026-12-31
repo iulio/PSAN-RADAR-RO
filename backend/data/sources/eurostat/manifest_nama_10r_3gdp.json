@@ -1,0 +1,13 @@
+{
+  "dataset": "nama_10r_3gdp — GDP per capita by NUTS 3 region",
+  "publisher": "Eurostat",
+  "landing_page_url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table",
+  "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp",
+  "reference_date": "2022-12-31",
+  "indicator_id": "nama_10r_3gdp",
+  "variable": "gdp_per_capita_eur",
+  "unit": "EUR_HAB",
+  "geographic_level": "nuts2",
+  "geo_codes_available": [],
+  "license_note": "Eurostat data; reuse allowed with source acknowledgment."
+}

@@ -9,16 +9,39 @@ body,
   margin: 0;
 }
 
-/* Keep Leaflet panes below the dashboard overlays */
-.leaflet-pane,
-.leaflet-top,
-.leaflet-bottom {
-  z-index: 10;
+.maplibregl-map {
+  font-family: inherit;
 }
 
-.leaflet-container {
+.maplibregl-ctrl-group {
   background: #0f172a;
-  font-family: inherit;
+  border: 1px solid #334155;
+}
+
+.maplibregl-ctrl-group button {
+  filter: invert(1);
+}
+
+.maplibregl-ctrl-attrib {
+  color: #cbd5e1;
+  background: rgb(15 23 42 / 85%);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #7dd3fc;
+}
+
+.uat-map-popup .maplibregl-popup-content {
+  color: #e2e8f0;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  line-height: 1.4;
+}
+
+.uat-map-popup .maplibregl-popup-tip {
+  border-top-color: #0f172a;
+  border-bottom-color: #0f172a;
 }
 
 /* Custom range slider */

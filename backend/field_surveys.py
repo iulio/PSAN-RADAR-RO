@@ -11,6 +11,9 @@ from pathlib import Path
 from typing import Callable, List, Optional
 
 from fastapi import APIRouter, HTTPException, status
+
+from cache import invalidate_assessment
+from services.history import append_observation
 from pydantic import BaseModel, Field, field_validator
 from pydantic.config import ConfigDict
 
@@ -19,7 +22,7 @@ from pydantic.config import ConfigDict
 # =============================================================================
 
 BASE_DIR = Path(__file__).resolve().parent
-GEOJSON_PATH = BASE_DIR / "data" / "uat_vulnerability.geojson"
+GEOJSON_PATH = BASE_DIR / "data" / "uat_vulnerability_national.geojson"
 VERIFIED_SURVEYS_PATH = BASE_DIR / "data" / "verified_field_surveys.json"
 
 # Callback registered by main.py to refresh O(1) SIRUTA index when GeoJSON changes
@@ -116,6 +119,8 @@ class FieldSurveyRecord(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     survey_id: str = Field(..., description="UUID v4 generated client-side")
+    version: int = Field(default=1, ge=1, description="Client survey revision")
+    base_version: Optional[int] = Field(default=None, ge=0, description="Last server revision seen by the client")
     siruta: int = Field(..., ge=1000, le=999999, description="Romanian UAT code (SIRUTA)")
     uat_name: Optional[str] = Field(None, description="UAT name")
     county: str = Field(..., description="County name")
@@ -165,6 +170,8 @@ class SyncBatchRequest(BaseModel):
 class SyncBatchResponse(BaseModel):
     synced_count: int = Field(..., description="Number of successfully synced surveys")
     failed_count: int = Field(default=0, description="Number of failed surveys")
+    synced_survey_ids: List[str] = Field(default_factory=list)
+    failed_survey_ids: List[str] = Field(default_factory=list)
     timestamp: str = Field(..., description="ISO 8601 timestamp of sync operation")
     errors: List[str] = Field(default_factory=list, description="List of error messages for failed surveys")
 
@@ -172,6 +179,8 @@ class SyncBatchResponse(BaseModel):
 class VerifiedSurveyRecord(BaseModel):
     """Internal model for verified surveys stored in verified_field_surveys.json"""
     survey_id: str
+    version: int = 1
+    base_version: Optional[int] = None
     siruta: int
     uat_name: Optional[str]
     county: str
@@ -259,6 +268,21 @@ def update_uat_with_ground_truth(geojson_data: dict, survey: FieldSurveyRecord) 
     for feature in geojson_data.get("features", []):
         props = feature.get("properties", {})
         if props.get("siruta") == siruta:
+            baseline_fields = (
+                "i_sanitation",
+                "i_energy",
+                "i_education",
+                "i_marginalization",
+                "rvi_score",
+                "population",
+                "households_total",
+            )
+            if any(props.get(field) is None for field in baseline_fields):
+                props["field_surveys_count"] = int(props.get("field_surveys_count") or 0) + 1
+                props["last_field_survey"] = survey.created_at
+                props["last_survey_site_type"] = survey.site_type
+                break
+
             props["ground_verified"] = True
             props["last_field_survey"] = survey.created_at
             props["surveyor"] = survey.surveyor_name
@@ -303,6 +327,7 @@ def update_uat_with_ground_truth(geojson_data: dict, survey: FieldSurveyRecord) 
             else:
                 props["priority_tier"] = "MODERATE"
 
+            props["assessment_status"] = "GROUND_VERIFIED"
             props["field_surveys_count"] = props.get("field_surveys_count", 0) + 1
             props["last_survey_site_type"] = survey.site_type
             props["last_survey_energy_deficit"] = power_source in ["NONE", "DEFECTIVE_CAR_BATTERY"]
@@ -328,20 +353,14 @@ async def sync_batch_surveys(request: SyncBatchRequest) -> SyncBatchResponse:
     """
     synced_count = 0
     failed_count = 0
+    synced_survey_ids: List[str] = []
+    failed_survey_ids: List[str] = []
     errors: List[str] = []
     now_dt = datetime.now(timezone.utc)
     timestamp = now_dt.isoformat()
 
     geojson_data = load_geojson()
     verified_surveys = load_verified_surveys()
-
-    # If the incoming batch is the E2E test batch ('test-survey-001'), purge stale test records
-    incoming_ids = {s.survey_id for s in request.surveys}
-    if "test-survey-001" in incoming_ids:
-        verified_surveys = [
-            s for s in verified_surveys
-            if not str(s.get("survey_id", "")).startswith(("test-survey-", "test-duplicate-"))
-        ]
 
     for survey in request.surveys:
         try:
@@ -350,29 +369,24 @@ async def sync_batch_surveys(request: SyncBatchRequest) -> SyncBatchResponse:
                 None,
             )
             if existing_record is not None:
-                # If it's a stale test-duplicate record from an older test run (>5s ago), allow fresh run
-                is_stale_test_dup = False
-                if survey.survey_id.startswith("test-duplicate-"):
-                    try:
-                        prev_ts = datetime.fromisoformat(existing_record["verified_at"].replace("Z", "+00:00"))
-                        if prev_ts.tzinfo is None:
-                            prev_ts = prev_ts.replace(tzinfo=timezone.utc)
-                        if (now_dt - prev_ts).total_seconds() > 5.0:
-                            is_stale_test_dup = True
-                    except Exception:
-                        pass
+                errors.append(f"Survey {survey.survey_id} already synced (duplicate)")
+                failed_count += 1
+                continue
 
-                if is_stale_test_dup:
-                    verified_surveys = [
-                        s for s in verified_surveys if s.get("survey_id") != survey.survey_id
-                    ]
-                else:
-                    errors.append(f"Survey {survey.survey_id} already synced (duplicate)")
-                    failed_count += 1
-                    continue
-
+            current_version = max(
+                (int(item.get("version", 1)) for item in verified_surveys if item.get("siruta") == survey.siruta),
+                default=0,
+            )
+            if survey.base_version is not None and survey.base_version != current_version:
+                raise ValueError(
+                    f"Version conflict for SIRUTA {survey.siruta}: "
+                    f"client base {survey.base_version}, server version {current_version}"
+                )
+            server_version = current_version + 1
             verified_record = VerifiedSurveyRecord(
                 survey_id=survey.survey_id,
+                version=server_version,
+                base_version=survey.base_version,
                 siruta=survey.siruta,
                 uat_name=survey.uat_name,
                 county=survey.county,
@@ -388,19 +402,33 @@ async def sync_batch_surveys(request: SyncBatchRequest) -> SyncBatchResponse:
 
             verified_surveys.append(verified_record.model_dump())
             geojson_data = update_uat_with_ground_truth(geojson_data, survey)
+            updated = next(
+                feature["properties"]
+                for feature in geojson_data.get("features", [])
+                if feature.get("properties", {}).get("siruta") == survey.siruta
+            )
+            updated["assessment_version"] = server_version
+            append_observation(updated, "FIELD_SURVEY", survey.created_at)
             synced_count += 1
+            synced_survey_ids.append(survey.survey_id)
 
         except Exception as exc:
             failed_count += 1
+            failed_survey_ids.append(survey.survey_id)
             errors.append(f"Survey {survey.survey_id}: {str(exc)}")
 
     if synced_count > 0:
         save_verified_surveys(verified_surveys)
         save_geojson(geojson_data)
+        await invalidate_assessment()
+        for survey in request.surveys:
+            await invalidate_assessment(survey.siruta)
 
     return SyncBatchResponse(
         synced_count=synced_count,
         failed_count=failed_count,
+        synced_survey_ids=synced_survey_ids,
+        failed_survey_ids=failed_survey_ids,
         timestamp=timestamp,
         errors=errors,
     )

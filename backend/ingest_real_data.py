@@ -42,6 +42,12 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -368,7 +374,10 @@ def print_top10(gdf: gpd.GeoDataFrame) -> None:
          "i_sanitation", "i_energy", "i_education"]
     ]
     print("\n=== TOP 10 MOST CRITICAL UATs (Romania) ===")
-    print(top.to_string(index=False))
+    try:
+        print(top.to_string(index=False))
+    except UnicodeEncodeError:
+        print(top.to_string(index=False).encode('ascii', 'replace').decode('ascii'))
     print(f"\nTier distribution: {gdf['priority_tier'].value_counts().to_dict()}")
 
 # =============================================================================
