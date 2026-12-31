@@ -18,6 +18,7 @@ from routers.funding import router as funding_opportunities_router
 from routers.interventions import router as interventions_router
 from routers.radar import router as radar_router
 from routers.tiles import router as tiles_router
+from app.routers.geo_national import router as geo_national_router
 from security import JWTAuthMiddleware, configure_cors
 from services.geospatial import (
     get_data_quality_metadata,
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
         projects_router,
         funding_router,
         knowhow_router,
+        geo_national_router,
     ):
         app.include_router(router)
     return app
