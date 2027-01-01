@@ -242,6 +242,14 @@ def list_projects(
         return [ProjectResponse(**r) for r in rows]
 
 
+def _validate_funding(capex: float, csr: float, grant: float) -> None:
+    if not (0 <= csr <= capex and grant >= 0):
+        raise HTTPException(
+            status_code=422,
+            detail="Funding must be non-negative and CSR funding cannot exceed CAPEX",
+        )
+
+
 @projects_router.post("", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
 def create_project(req: ProjectCreate) -> ProjectResponse:
     """Create a new social engineering project or promote from GIS deficit."""
@@ -263,6 +271,8 @@ def create_project(req: ProjectCreate) -> ProjectResponse:
             capex = 38400.0
         else:
             capex = 55000.0
+
+    _validate_funding(capex, req.csr_funded_eur, req.grant_requested_eur)
 
     project_id = f"PRJ-RO-{datetime.now(timezone.utc).year}-{uuid.uuid4().hex[:6].upper()}"
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -404,6 +414,10 @@ def update_project(project_id: str, req: ProjectUpdate) -> ProjectResponse:
         params: List[Any] = []
 
         fields = req.model_dump(exclude_unset=True)
+        funding = ("estimated_capex_eur", "csr_funded_eur", "grant_requested_eur")
+        if any(fields.get(key) is not None for key in funding):
+            _validate_funding(*(fields[key] if fields.get(key) is not None else existing[key]
+                                for key in funding))
         for key, val in fields.items():
             if val is not None:
                 if key == "stage":
